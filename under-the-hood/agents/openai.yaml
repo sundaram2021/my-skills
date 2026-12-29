@@ -1,0 +1,4 @@
+interface:
+  display_name: "Under the Hood"
+  short_description: "Trace code visually and find what a PR missed"
+  default_prompt: "Use $under-the-hood to trace this change, find reusable code, and show the most important detail visually."

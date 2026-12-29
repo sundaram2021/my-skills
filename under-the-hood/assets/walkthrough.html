@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>{{title}}</title>
+    <style>
+      :root {
+        color-scheme: only light;
+        --ink: #132539;
+        --blue: #103f82;
+        --soft: #e9f1ff;
+        --rule: #cdd7e3;
+        --muted: #374f65;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #fff;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 780px;
+        margin: auto;
+        padding: clamp(22px, 5vw, 46px) clamp(16px, 4vw, 32px);
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      p,
+      ol,
+      ul {
+        margin: 0;
+        padding: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 4vw, 31px);
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 22px 0 12px;
+      }
+      #finding {
+        margin: 12px 0 23px;
+        max-width: 68ch;
+        color: var(--muted);
+      }
+      button,
+      a,
+      summary {
+        cursor: pointer;
+      }
+      button,
+      summary {
+        min-height: 44px;
+        font-size: 15px;
+        font-family: inherit;
+        font-weight: 600;
+      }
+      button {
+        border: 1px solid #a2b2c3;
+        background: white;
+        color: var(--blue);
+        border-radius: 6px;
+        padding: 8px 14px;
+      }
+      button[aria-pressed='true'] {
+        color: white;
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+      button:hover:not([aria-pressed='true']) {
+        background: var(--soft);
+      }
+      :is(button, a, summary):focus-visible {
+        outline: 3px solid #1468c3;
+        outline-offset: 3px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      nav:empty {
+        display: none;
+      }
+      #play {
+        margin-left: auto;
+        border-color: transparent;
+        padding: 7px 6px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .view {
+        --accent: var(--blue);
+        --tint: var(--soft);
+      }
+      .risk {
+        --accent: #773700;
+        --tint: #fff0d9;
+      }
+      .reuse {
+        --accent: #075339;
+        --tint: #e2f6ed;
+      }
+      .route {
+        list-style: none;
+        display: flex;
+        gap: 30px;
+        margin: 32px 0;
+        align-items: stretch;
+      }
+      .route li,
+      td span {
+        background: var(--soft);
+        color: var(--blue);
+        font-size: 15px;
+        line-height: 1.35;
+        font-weight: 600;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .route li {
+        flex: 1 1 0;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        padding: 14px 8px;
+        position: relative;
+        text-wrap: balance;
+      }
+      .route li:last-child,
+      tbody tr:last-child td span {
+        color: var(--accent);
+        background: var(--tint);
+      }
+      .route li + li:before {
+        content: '→';
+        position: absolute;
+        left: -30px;
+        width: 30px;
+        font-size: 19px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      table {
+        border-spacing: 0;
+        table-layout: fixed;
+        width: 100%;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        text-align: center;
+        padding: 6px 0 9px;
+      }
+      tr th:first-child {
+        width: 48px;
+      }
+      tbody th {
+        font-size: 13px;
+        font-weight: 500;
+        padding: 0;
+      }
+      td {
+        padding: 5px;
+        position: relative;
+        text-align: center;
+      }
+      td:before {
+        position: absolute;
+        content: '';
+        background: #b3c4d5;
+        width: 1.5px;
+        inset: 0 auto 0 50%;
+      }
+      td span {
+        padding: 8px 12px;
+        position: relative;
+        display: inline-block;
+        max-width: 100%;
+      }
+      .playing [data-step].active:is(li),
+      .playing .active td span {
+        background: var(--blue);
+        color: #fff;
+      }
+      .playing .later:is(li),
+      .playing .later td span {
+        background: #f0f3f7;
+        color: var(--muted);
+      }
+      .playing .result {
+        visibility: hidden;
+      }
+      .result {
+        color: var(--accent);
+        font-size: 16px;
+        font-weight: 650;
+        margin: 16px 0 23px;
+      }
+      small {
+        display: inline-block;
+        font-weight: 500;
+        font-size: 13px;
+        margin-right: 12px;
+        color: var(--muted);
+      }
+      details {
+        border-top: 1px solid var(--rule);
+      }
+      summary {
+        padding: 11px 0;
+        color: var(--blue);
+      }
+      details p,
+      ul {
+        padding: 0 0 15px;
+        font-size: 15px;
+      }
+      ul {
+        list-style: none;
+      }
+      ul li {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 3px 15px;
+        padding: 6px 0;
+      }
+      ul span {
+        font:
+          13px/1.6 ui-monospace,
+          Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 660px) {
+        .route {
+          margin: 20px 0;
+          flex-direction: column;
+          gap: 25px;
+        }
+        .route li {
+          flex: auto;
+          padding: 11px;
+        }
+        .route li + li:before {
+          content: '↓';
+          top: -25px;
+          left: calc(50% - 15px);
+          line-height: 25px;
+        }
+        button {
+          padding: 7px 9px;
+          font-size: 14px;
+        }
+        #play {
+          margin-left: 0;
+        }
+        td span {
+          font-size: 14px;
+          padding: 7px 4px;
+        }
+        tr th:first-child {
+          width: 34px;
+        }
+        ul li {
+          display: grid;
+          gap: 3px;
+        }
+        ul li a {
+          display: inline-block;
+          padding: 9px 0;
+        }
+      }
+      @media print {
+        nav {
+          display: none;
+        }
+        section[hidden],
+        h2[hidden] {
+          display: block;
+        }
+        .view {
+          break-inside: avoid;
+        }
+        .playing .result {
+          visibility: visible;
+        }
+        main {
+          padding: 0;
+        }
+        details:not([open]) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{title}}</h1>
+      <p id="finding">{{finding}}</p>
+      <nav aria-label="Compare paths"></nav>
+      <div aria-live="polite">{{views}}</div>
+      {{extra}}
+    </main>
+    <script>
+      const views = [...document.querySelectorAll('.view')];
+      const nav = document.querySelector('nav');
+      let timer,
+        current = views[0];
+      const replay = document.createElement('button');
+      replay.id = 'play';
+      function stop() {
+        clearInterval(timer);
+        current.classList.remove('playing');
+        replay.textContent = 'Replay';
+      }
+      const options = views.map((panel, index) => {
+        const label = panel.querySelector('h2');
+        panel.setAttribute('aria-label', label.textContent);
+        if (views.length === 1) {
+          label.hidden = true;
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.textContent = label.textContent;
+        btn.setAttribute('aria-controls', panel.id);
+        btn.setAttribute('aria-pressed', String(index === 0));
+        panel.hidden = index !== 0;
+        label.hidden = true;
+        btn.onclick = () => {
+          stop();
+          current = panel;
+          views.forEach((view, i) => {
+            view.hidden = i !== index;
+            options[i].setAttribute('aria-pressed', String(i === index));
+          });
+          updateReplay();
+        };
+        nav.append(btn);
+        return btn;
+      });
+      function updateReplay() {
+        replay.hidden = current.querySelectorAll('[data-step]').length < 3;
+      }
+      replay.onclick = () => {
+        if (current.classList.contains('playing')) return stop();
+        const steps = [...current.querySelectorAll('[data-step]')];
+        let index = 0;
+        function tick() {
+          if (index === steps.length) return stop();
+          steps.forEach((step, i) => {
+            step.classList.toggle('active', i === index);
+            step.classList.toggle('later', i > index);
+          });
+          index++;
+        }
+        current.classList.add('playing');
+        replay.textContent = 'Stop';
+        tick();
+        timer = setInterval(tick, 950);
+      };
+      stop();
+      updateReplay();
+      if (views.some((view) => view.querySelectorAll('[data-step]').length >= 3)) nav.append(replay);
+    </script>
+  </body>
+</html>
